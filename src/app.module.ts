@@ -3,10 +3,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { SlCouchbaseModule } from 'apps/utils/dynamic_modules/couchbase/module';
-import { LovsModel } from './lovs.model';
-import { ProductModule } from './product/product.module';
-import { ProductModel } from './product/models/product.model';
-import { ProductVariantModel } from './product/models/product-variant.model';
 
 @Module({
   imports: [
@@ -25,8 +21,6 @@ import { ProductVariantModel } from './product/models/product-variant.model';
         inject: [ConfigService],
       },
     ]),
-    SlCouchbaseModule.forFeature([LovsModel, ProductModel, ProductVariantModel]),
-    ProductModule,
   ],
   controllers: [AppController],
   providers: [AppService],

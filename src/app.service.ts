@@ -1,38 +1,19 @@
-import { Injectable } from '@nestjs/common';
-import { InjectCouchbaseModel } from 'apps/utils/dynamic_modules/couchbase/decorator';
-import { LovsModel } from './lovs.model';
-import { SlCouchbaseRepository } from 'apps/utils/dynamic_modules/couchbase/repository';
-import { CreateLovDto } from './dto';
+import { Inject, Injectable } from '@nestjs/common';
+import { CONNECTION_TOKEN } from 'apps/utils/dynamic_modules/couchbase/tokens';
+import { Cluster } from 'couchbase';
 
 @Injectable()
 export class AppService {
   constructor(
-    @InjectCouchbaseModel(LovsModel.name)
-    private readonly lovsModel: SlCouchbaseRepository<LovsModel>,
+    @Inject(CONNECTION_TOKEN('default'))
+    private readonly cluster: Cluster,
   ) {}
 
-  create(dto: CreateLovDto) {
-    try {
-      return this.lovsModel.create(dto);
-    } catch (error) {
-      console.log('error', error);
-      throw error;
-    }
-  }
+  async get() {
+    const bucket = this.cluster.bucket('testing');
+    const collection = bucket.collection('cat');
 
-  findAll() {
-    return this.lovsModel.find({});
-  }
-
-  findById(id: string) {
-    return this.lovsModel.findOneById(id);
-  }
-
-  update(id: string, patch: any) {
-    return this.lovsModel.update(id, patch);
-  }
-
-  delete(id: string) {
-    return this.lovsModel.delete(id);
+    const result = await collection.get('da90c2ca-44db-45fa-a0ef-accfd8a1a75e');
+    return result.content;
   }
 }
